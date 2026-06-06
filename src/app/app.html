@@ -1,0 +1,24 @@
+<label>Name</label>
+<input type="text" [formField]="form.name">
+
+<table mat-table [dataSource]="childrenFields()" [trackBy]="trackChildField" class="mat-elevation-z8">
+    <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+
+        <td mat-cell *matCellDef="let childField">
+            <input type="text" [formField]="childField.name">
+        </td>
+    </ng-container>
+
+    <ng-container matColumnDef="lastName">
+        <th mat-header-cell *matHeaderCellDef>Last name</th>
+
+        <td mat-cell *matCellDef="let childField">
+            <input type="text" [formField]="childField.lastName">
+        </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+</table>
