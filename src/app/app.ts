@@ -5,6 +5,20 @@ import { FormUiValue } from './__CORE/forms';
 import { AppForm } from './models';
 
 type NewApp = FormUiValue<AppForm>;
+const INITIAL_DATA: NewApp = {
+  address: {
+    city: '',
+    country: '',
+  },
+  id: '',
+  name: '',
+  children: [
+    {
+      name: '',
+      lastName: '',
+    },
+  ],
+};
 
 @Component({
   selector: 'app-root',
@@ -12,24 +26,10 @@ type NewApp = FormUiValue<AppForm>;
   templateUrl: './app.html'
 })
 export class App {
-  protected readonly title = signal('forms');
 
   protected readonly displayedColumns = ['name', 'lastName'];
 
-  public readonly data = signal<NewApp>({
-    address: {
-      city: '',
-      country: '',
-    },
-    id: '',
-    name: '',
-    children: [
-      {
-        name: '',
-        lastName: '',
-      },
-    ],
-  });
+  public readonly data = signal(INITIAL_DATA);
 
   public readonly form = form(this.data);
 
