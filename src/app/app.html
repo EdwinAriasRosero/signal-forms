@@ -1,6 +1,11 @@
 <label>Name</label>
 <input type="text" [formField]="form.name">
 
+
+<div>
+    <button type="button" (click)="add()">Add</button>
+</div>
+
 <table mat-table [dataSource]="childrenFields()" [trackBy]="trackChildField" class="mat-elevation-z8">
     <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef>Name</th>

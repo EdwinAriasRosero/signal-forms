@@ -39,6 +39,14 @@ export class App {
 
   protected readonly trackChildField = (_: number, childField: unknown) => childField;
 
+  add() {
+    console.log('adding new item')
+    this.form.children().value.update(items => [
+      ...items,
+      { lastName: '', name: '' }
+    ]);
+  }
+
   constructor() {
     effect(() => {
       console.log(this.form().value());
