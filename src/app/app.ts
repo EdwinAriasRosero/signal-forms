@@ -1,8 +1,9 @@
 import { Component, computed, effect, signal } from '@angular/core';
-import { applyEach, FieldTree, form, FormField, minLength, required, validateTree } from '@angular/forms/signals';
+import { form, validate, FormField } from '@angular/forms/signals';
 import { MatTableModule } from '@angular/material/table';
 import { FormUiValue } from './__CORE/forms';
-import { AppForm, Child } from './models';
+import { AppForm } from './models';
+import { DynamicConfig, DynamicRender } from './__CORE/base';
 
 type NewApp = FormUiValue<AppForm>;
 const INITIAL_DATA: NewApp = {
@@ -22,7 +23,7 @@ const INITIAL_DATA: NewApp = {
 
 @Component({
   selector: 'app-root',
-  imports: [FormField, MatTableModule],
+  imports: [MatTableModule, DynamicRender, FormField],
   templateUrl: './app.html'
 })
 export class App {
@@ -32,50 +33,85 @@ export class App {
   public readonly data = signal(INITIAL_DATA);
 
   public readonly form = form(this.data, schema => {
-    required(schema.name);
-    applyEach(schema.children, item => {
-      required(item.name);
-      required(item.lastName);
-    })
-    minLength(schema.children, 2);
-    validateTree(schema.children, (ctx) => {
+    // required(schema.name);
+    // applyEach(schema.children, item => {
+    //   required(item.name);
+    //   required(item.lastName);
+    // })
+    // minLength(schema.children, 2);
+    // validateTree(schema.children, (ctx) => {
 
-      const names = ctx.value().map(x => x.name);
-      const currentNames = names.length;
-      const distinctNames = Array.from(new Set(names)).length;
+    //   const names = ctx.value().map(x => x.name);
+    //   const currentNames = names.length;
+    //   const distinctNames = Array.from(new Set(names)).length;
 
-      if (currentNames !== distinctNames) {
-        return {
-          kind: 'repeated',
-          message: 'Name is repeated',
-          fieldTree: ctx.fieldTree[0].name
-        };
-      }
+    //   if (currentNames !== distinctNames) {
+    //     return {
+    //       kind: 'repeated',
+    //       message: 'Name is repeated',
+    //       fieldTree: ctx.fieldTree[0].name
+    //     };
+    //   }
 
-      return null;
-    })
+    //   return null;
+    // })
+
+    // validate(schema, ctx => {
+
+    // })
   });
 
-  protected readonly childrenFields = computed(() =>
-    this.form.children().value().map((_, index) => this.form.children[index])
-  );
+  config: DynamicConfig<string> = {
+    id: 'name',
+    type: 'text',
+    formField: this.form.name,
+    // schemaOrOptions: schema => {
+    //   required(schema);
+    // }
+  };
 
-  protected readonly trackChildField = (_: number, childField: unknown) => childField;
-
-  add() {
-    this.form.children().value.update(items => [
-      ...items,
-      { lastName: '', name: '' }
-    ]);
+  tableConfig: DynamicConfig<{ name: string; lastName: string; }[]> = {
+    id: 'table',
+    type: 'table',
+    formField: this.form.children,
+    children: [
+      {
+        id: 'name',
+        label: 'name',
+        type: 'text',
+        read: schema => schema.name
+      },
+      {
+        id: 'lastName',
+        label: 'lastName',
+        type: 'text',
+        read: schema => schema.lastName
+      }
+    ]
   }
 
-  remove(item: Child) {
-    this.form.children().value.update(items => items.filter(i => i !== item));
-  }
+  protected readonly childrenFields = computed(() => {
+    const a = this.form.children
+    return a().value().map((_, index) => a[index])
+  });
+
+  // protected readonly trackChildField = (_: number, childField: unknown) => childField;
+
+  // add() {
+  //   this.form.children().value.update(items => [
+  //     ...items,
+  //     { lastName: '', name: '' }
+  //   ]);
+  // }
+
+  // remove(item: Child) {
+  //   this.form.children().value.update(items => items.filter(i => i !== item));
+  // }
 
   constructor() {
     effect(() => {
       console.log(this.form().value());
+      console.log(this.form().errors());
     });
   }
 }
