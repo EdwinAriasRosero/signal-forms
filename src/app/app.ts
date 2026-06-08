@@ -1,25 +1,9 @@
 import { Component, effect, signal } from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { MatTableModule } from '@angular/material/table';
-import { FormUiValue } from './__CORE/forms';
-import { AppForm } from './models';
 import { DynamicFormConfig, DynamicRender } from './__CORE/base';
-
-type NewApp = FormUiValue<AppForm>;
-const INITIAL_DATA: NewApp = {
-  address: {
-    city: '',
-    country: '',
-  },
-  id: '',
-  name: 'def',
-  children: [
-    {
-      name: 'Edwin',
-      lastName: 'Arias',
-    },
-  ],
-};
+import { INITIAL_DATA, VALIDATIONS } from './__CORE/data';
+import { ADD_TO_ARRAY, REMOVE_FROM_ARRAY } from './dynamic/fields/fields';
 
 @Component({
   selector: 'app-root',
@@ -31,61 +15,62 @@ export class App {
   protected readonly displayedColumns = ['name', 'lastName', 'actions'];
 
   public readonly data = signal(INITIAL_DATA);
+  public readonly form = form(this.data, VALIDATIONS);
 
-  public readonly form = form(this.data, schema => {
-    // required(schema.name);
-    // applyEach(schema.children, item => {
-    //   required(item.name);
-    //   required(item.lastName);
-    // })
-    // minLength(schema.children, 2);
-    // validateTree(schema.children, (ctx) => {
-
-    //   const names = ctx.value().map(x => x.name);
-    //   const currentNames = names.length;
-    //   const distinctNames = Array.from(new Set(names)).length;
-
-    //   if (currentNames !== distinctNames) {
-    //     return {
-    //       kind: 'repeated',
-    //       message: 'Name is repeated',
-    //       fieldTree: ctx.fieldTree[0].name
-    //     };
-    //   }
-
-    //   return null;
-    // })
-
-    // validate(schema, ctx => {
-
-    // })
-  });
-
-  config: DynamicFormConfig<string> = {
-    id: 'name',
-    type: 'text',
-    formField: this.form.name,
-    // schemaOrOptions: schema => {
-    //   required(schema);
-    // }
-  };
-
-  tableConfig: DynamicFormConfig<{ name: string; lastName: string; }[]> = {
-    id: 'table',
-    type: 'table',
-    formField: this.form.children,
+  fields: DynamicFormConfig<any> = {
+    id: 'container',
+    type: 'container',
     children: [
       {
         id: 'name',
-        label: 'name',
         type: 'text',
-        read: schema => schema.name
+        formField: this.form.name
       },
+
+
       {
-        id: 'lastName',
-        label: 'lastName',
-        type: 'text',
-        read: schema => schema.lastName
+        id: 'table',
+        type: 'table',
+        formField: this.form.children,
+        children: [
+          {
+            id: 'add',
+            label: 'Add',
+            type: 'button',
+            position: 'before',
+            actions: [
+              () => ADD_TO_ARRAY(this.form.children, { name: '', lastName: '' })
+            ]
+          },
+          {
+            id: 'name',
+            label: 'name',
+            type: 'text',
+            read: schema => schema.name
+          },
+          {
+            id: 'lastName',
+            label: 'lastName',
+            type: 'text',
+            read: schema => schema.lastName
+          },
+          {
+            id: 'actions',
+            label: '',
+            type: 'container',
+            read: schema => schema,
+            children: [
+              {
+                id: 'remove',
+                label: 'Remove',
+                type: 'button',
+                actions: [
+                  (config) => REMOVE_FROM_ARRAY(this.form.children, config.formField!().value())
+                ]
+              },
+            ]
+          }
+        ]
       }
     ]
   }
@@ -93,7 +78,6 @@ export class App {
   constructor() {
     effect(() => {
       console.log(this.form().value());
-      console.log(this.form().errors());
     });
   }
 }

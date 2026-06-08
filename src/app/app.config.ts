@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
 import { FieldService } from './__CORE/base';
-import { TextField, TableField } from './dynamic/fields/fields';
+import { TextField, TableField, ButtonField, ContainerField } from './dynamic/fields/fields';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,6 +13,8 @@ export const appConfig: ApplicationConfig = {
       fieldService.components = [
         { name: 'text', component: TextField },
         { name: 'table', component: TableField },
+        { name: 'button', component: ButtonField },
+        { name: 'container', component: ContainerField },
       ];
     })
   ]

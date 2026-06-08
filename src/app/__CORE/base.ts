@@ -1,17 +1,21 @@
-import { Component, input, computed, Directive, effect, inject, ViewContainerRef, Injectable } from "@angular/core";
+import { Component, input, computed, Directive, effect, inject, ViewContainerRef, Injectable, Type } from "@angular/core";
 import { FieldTree, SchemaOrSchemaFn } from "@angular/forms/signals";
+
+export type FormFieldType = any;
 
 export type DynamicConfig<TModel> = {
     id: string;
     type: string;
     label?: string;
     children?: DynamicFormConfig<TModel>[];
+    actions?: { (options: { formField?: FormFieldType }): void }[];
+    position?: 'current' | 'before' | 'after';
 };
 
 export type DynamicFormConfig<TModel> = DynamicConfig<TModel> & {
-    formField?: FieldTree<TModel>;
+    formField?: FormFieldType;
     schemaOrOptions?: SchemaOrSchemaFn<TModel>;
-    read?: (schema: any) => any
+    read?: (schema: FormFieldType) => FormFieldType
 };
 
 @Component({
@@ -19,8 +23,11 @@ export type DynamicFormConfig<TModel> = DynamicConfig<TModel> & {
     template: '',
 })
 export class BaseField<TModel> {
-    protected config = input.required<DynamicFormConfig<TModel>>();
-    protected children = computed(() => this.config().children ?? []);
+    config = input.required<DynamicFormConfig<TModel>>();
+    childrenAll = computed(() => this.config().children ?? []);
+    children = computed(() => this.childrenAll().filter(c => !c.position || c.position === 'current'));
+    childrenBefore = computed(() => this.childrenAll().filter(c => c.position === 'before'));
+    childrenAfter = computed(() => this.childrenAll().filter(c => c.position === 'after'));
 }
 
 @Component({
@@ -33,7 +40,7 @@ export class BaseFormField<TModel> extends BaseField<TModel> {
 
 @Injectable({ providedIn: 'root' })
 export class FieldService {
-    components: { name: string, component: any; }[] = [];
+    components: { name: string, component: Type<unknown>; }[] = [];
 }
 
 @Directive({ selector: '[render]' })
@@ -48,7 +55,7 @@ export class DynamicRender<TModel> {
 
         effect(() => {
             this.viewContainerRef.clear();
-            const component = this.fieldService.components.find(c => c.name === this.config().type)?.component;
+            const component = this.fieldService.components.find(c => c.name === this.config().type)?.component!;
 
             const instance = this.viewContainerRef.createComponent(component);
             instance.setInput('config', this.config());
