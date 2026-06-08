@@ -1,5 +1,5 @@
 import { Component, computed } from '@angular/core';
-import { FieldTree, FormField } from '@angular/forms/signals';
+import { FormField } from '@angular/forms/signals';
 import { MatTableModule } from '@angular/material/table';
 import { BaseFormField, DynamicRender } from '../../__CORE/base';
 
@@ -55,7 +55,7 @@ export class ButtonField extends BaseFormField<string> {
           </th>
           
           <td mat-cell *matCellDef="let childField">
-            <ng-template [render]="child" [formField]="child?.read(childField)" />
+            <ng-template [render]="child" [formField]="child?.formFieldSchema(childField)" />
           </td>
         </ng-container>
       }
@@ -66,7 +66,7 @@ export class ButtonField extends BaseFormField<string> {
   </div>
   `
 })
-export class TableField<TModel extends any> extends BaseFormField<TModel[]> {
+export class TableField<TModel> extends BaseFormField<TModel[]> {
 
   displayedColumns = computed(() => this.children().map(c => c.id));
 
@@ -77,15 +77,3 @@ export class TableField<TModel extends any> extends BaseFormField<TModel[]> {
 
   trackChildField = (_: number, childField: unknown) => childField;
 }
-
-
-export const ADD_TO_ARRAY = <TModel>(field: FieldTree<TModel[]>, value: TModel) => {
-  field().value.update(items => [
-    ...items,
-    value
-  ]);
-};
-
-export const REMOVE_FROM_ARRAY = <TModel>(field: FieldTree<TModel[]>, value: TModel) => {
-  field().value.update(items => items.filter(i => i !== value));
-};

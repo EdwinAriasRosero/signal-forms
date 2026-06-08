@@ -1,21 +1,19 @@
 import { Component, input, computed, Directive, effect, inject, ViewContainerRef, Injectable, Type } from "@angular/core";
 import { FieldTree, SchemaOrSchemaFn } from "@angular/forms/signals";
-
-export type FormFieldType = any;
+import { FormUiValue } from "./forms";
 
 export type DynamicConfig<TModel> = {
     id: string;
     type: string;
     label?: string;
     children?: DynamicFormConfig<TModel>[];
-    actions?: { (options: { formField?: FormFieldType }): void }[];
+    actions?: { (options: { formField?: FieldTree<unknown> }): void }[];
     position?: 'current' | 'before' | 'after';
 };
 
 export type DynamicFormConfig<TModel> = DynamicConfig<TModel> & {
-    formField?: FormFieldType;
-    schemaOrOptions?: SchemaOrSchemaFn<TModel>;
-    read?: (schema: FormFieldType) => FormFieldType
+    formField?: FieldTree<unknown>;
+    formFieldSchema?: (schema: FieldTree<unknown>) => FieldTree<unknown>
 };
 
 @Component({
@@ -49,7 +47,7 @@ export class DynamicRender<TModel> {
     viewContainerRef = inject(ViewContainerRef);
     fieldService = inject(FieldService);
     config = input.required<DynamicFormConfig<TModel>>({ alias: 'render' });
-    formField = input<undefined | FieldTree<TModel>>(undefined);
+    formField = input<FieldTree<unknown> | undefined>(undefined);
 
     constructor() {
 
@@ -63,3 +61,19 @@ export class DynamicRender<TModel> {
         });
     }
 }
+
+export const ARRAY_ADD = <TModel>(field: FieldTree<TModel[]>, value: TModel) => {
+    field().value.update(items => [
+        ...items,
+        value
+    ]);
+};
+
+export const ARRAY_REMOVE = <TModel>(field: FieldTree<TModel[]>, value: TModel) => {
+    field().value.update(items => items.filter(i => i !== value));
+};
+
+export const SCHEMA_TREE = <TModel>(schema: FieldTree<unknown>): FieldTree<FormUiValue<TModel>> => {
+    type newModel = FormUiValue<TModel>;
+    return (schema as FieldTree<newModel>);
+};
