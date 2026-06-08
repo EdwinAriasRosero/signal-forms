@@ -1,4 +1,4 @@
-import { Component, effect, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { ARRAY_ADD, ARRAY_REMOVE, DynamicFormConfig, DynamicRender, SCHEMA_TREE } from './__CORE/base';
 import { INITIAL_DATA, NewApp, VALIDATIONS } from './__CORE/data';
@@ -12,7 +12,6 @@ import { JsonPipe } from '@angular/common';
 })
 export class App {
 
-  displayedColumns = ['name', 'lastName', 'actions'];
   data = signal(INITIAL_DATA);
   form = form(this.data, VALIDATIONS);
 
@@ -83,11 +82,5 @@ export class App {
         ]
       }
     ]
-  }
-
-  constructor() {
-    effect(() => {
-      console.log(this.form().value());
-    });
-  }
+  };
 }
