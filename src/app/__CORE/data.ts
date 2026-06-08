@@ -1,4 +1,4 @@
-import { applyEach, minLength, required, schema, SchemaOrSchemaFn, validateTree } from "@angular/forms/signals";
+import { applyEach, minLength, required, SchemaOrSchemaFn, validateTree } from "@angular/forms/signals";
 import { AppForm } from "../models";
 import { FormUiValue } from "./forms";
 
@@ -10,6 +10,9 @@ export const INITIAL_DATA: NewApp = {
         country: 'Colombia',
     },
     id: '',
+    lovid: 'mx',
+    lovValue: 'Mexico',
+    megacountry: { lovid: 'us', value: 'United States' },
     name: 'def',
     children: [
         {

@@ -6,9 +6,25 @@ export type DynamicConfig<TModel> = {
     id: string;
     type: string;
     label?: string;
+    options?: DynamicOption[];
+    compareWith?: (left: any, right: any) => boolean;
+    getValue?: () => any;
+    setValue?: (value: any) => void;
+    assign?: SelectAssignMapping[];
     children?: DynamicFormConfig<TModel>[];
     actions?: { (options: { formField?: FieldTree<unknown> }): void }[];
     position?: 'current' | 'before' | 'after';
+};
+
+export type DynamicOption = {
+    label: string;
+    value: unknown;
+};
+
+export type SelectAssignMapping = {
+    from?: string;
+    to: FieldTree<unknown>;
+    defaultValue?: unknown;
 };
 
 export type DynamicFormConfig<TModel> = DynamicConfig<TModel> & {
@@ -33,7 +49,16 @@ export class BaseField<TModel> {
     template: '',
 })
 export class BaseFormField<TModel> extends BaseField<TModel> {
-    protected formField = input.required<FieldTree<TModel>>();
+    formField = input.required<FieldTree<TModel>>();
+
+    valueEquals(left: any, right: any): boolean {
+        const customComparator = this.config?.()?.compareWith;
+        if (customComparator) {
+            return customComparator(left, right);
+        }
+
+        return left === right;
+    }
 }
 
 @Injectable({ providedIn: 'root' })

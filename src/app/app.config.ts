@@ -2,7 +2,7 @@ import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalE
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { FieldService } from './__CORE/base';
-import { TextField, TableField, ButtonField, ContainerField } from './__CORE/fields';
+import { TextField, TableField, ButtonField, ContainerField, SelectField } from './__CORE/fields';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -11,6 +11,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer((fieldService = inject(FieldService)) => {
       fieldService.components = [
         { name: 'text', component: TextField },
+        { name: 'select', component: SelectField },
         { name: 'table', component: TableField },
         { name: 'button', component: ButtonField },
         { name: 'container', component: ContainerField },

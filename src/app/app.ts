@@ -26,6 +26,40 @@ export class App {
         formField: this.form.name
       },
       {
+        id: 'lovSelector',
+        label: 'LOV flat',
+        type: 'select',
+        compareWith: (left, right) => left.value === right.value,
+        getValue: () => ({
+          lovid: this.form.lovid().value(),
+          value: this.form.lovValue().value(),
+        }),
+        setValue: (option: any) => {
+          this.form().value.update(formValue => ({
+            ...formValue,
+            lovid: option?.lovid,
+            lovValue: option?.value
+          }));
+        },
+        options: [
+          { value: { lovid: 'co', value: 'Colombia' }, label: 'COL' },
+          { value: { lovid: 'us', value: 'United States' }, label: 'USA' },
+          { value: { lovid: 'mx', value: 'Mexico' }, label: 'MEX' },
+        ],
+      },
+      {
+        id: 'lovSelector2',
+        label: 'LOV',
+        type: 'select',
+        formField: this.form.megacountry,
+        compareWith: (left, right) => left.value === right.value,
+        options: [
+          { value: { lovid: 'co', value: 'Colombia' }, label: 'COL' },
+          { value: { lovid: 'us', value: 'United States' }, label: 'USA' },
+          { value: { lovid: 'mx', value: 'Mexico' }, label: 'MEX' },
+        ],
+      },
+      {
         id: 'city',
         label: 'City',
         type: 'text',
