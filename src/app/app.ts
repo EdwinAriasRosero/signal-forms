@@ -23,6 +23,7 @@ export class App {
     children: [
       {
         id: 'name',
+        label: 'Name',
         type: 'text',
         formField: this.form.name
       },

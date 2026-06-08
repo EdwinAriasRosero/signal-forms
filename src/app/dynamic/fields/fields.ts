@@ -6,7 +6,7 @@ import { BaseFormField, DynamicRender } from '../../__CORE/base';
 @Component({
   selector: 'text-field',
   imports: [FormField],
-  template: 'Field: <input type="text" [formField]="formField()!">',
+  template: '{{ config().label }}: <input type="text" [formField]="formField()!">',
 })
 export class TextField extends BaseFormField<string> { }
 
