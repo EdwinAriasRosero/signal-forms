@@ -1,5 +1,5 @@
 import { Component, effect, signal } from '@angular/core';
-import { form, FormField } from '@angular/forms/signals';
+import { form } from '@angular/forms/signals';
 import { MatTableModule } from '@angular/material/table';
 import { FormUiValue } from './__CORE/forms';
 import { AppForm } from './models';
@@ -12,18 +12,18 @@ const INITIAL_DATA: NewApp = {
     country: '',
   },
   id: '',
-  name: '',
+  name: 'def',
   children: [
     {
-      name: '',
-      lastName: '',
+      name: 'Edwin',
+      lastName: 'Arias',
     },
   ],
 };
 
 @Component({
   selector: 'app-root',
-  imports: [MatTableModule, DynamicRender, FormField],
+  imports: [MatTableModule, DynamicRender],
   templateUrl: './app.html'
 })
 export class App {

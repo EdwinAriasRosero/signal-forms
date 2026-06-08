@@ -1,5 +1,5 @@
 import { Component, input, computed, Directive, effect, inject, ViewContainerRef, Injectable } from "@angular/core";
-import { Field, SchemaOrSchemaFn } from "@angular/forms/signals";
+import { FieldTree, SchemaOrSchemaFn } from "@angular/forms/signals";
 
 export type DynamicConfig<TModel> = {
     id: string;
@@ -9,7 +9,7 @@ export type DynamicConfig<TModel> = {
 };
 
 export type DynamicFormConfig<TModel> = DynamicConfig<TModel> & {
-    formField?: Field<TModel>;
+    formField?: FieldTree<TModel>;
     schemaOrOptions?: SchemaOrSchemaFn<TModel>;
     read?: (schema: any) => any
 };
@@ -28,7 +28,7 @@ export class BaseField<TModel> {
     template: '',
 })
 export class BaseFormField<TModel> extends BaseField<TModel> {
-    protected formField = input.required<Field<TModel>>();
+    protected formField = input.required<FieldTree<TModel>>();
 }
 
 @Injectable({ providedIn: 'root' })
@@ -42,7 +42,7 @@ export class DynamicRender<TModel> {
     viewContainerRef = inject(ViewContainerRef);
     fieldService = inject(FieldService);
     config = input.required<DynamicFormConfig<TModel>>({ alias: 'render' });
-    formField = input<undefined | Field<TModel>>(undefined);
+    formField = input<undefined | FieldTree<TModel>>(undefined);
 
     constructor() {
 
@@ -52,7 +52,7 @@ export class DynamicRender<TModel> {
 
             const instance = this.viewContainerRef.createComponent(component);
             instance.setInput('config', this.config());
-            instance.setInput('formField', this.formField());
+            instance.setInput('formField', this.formField() ?? this.config().formField);
         });
     }
 }

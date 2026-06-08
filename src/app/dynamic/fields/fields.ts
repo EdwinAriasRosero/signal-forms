@@ -1,7 +1,7 @@
 import { Component, computed } from '@angular/core';
-import { Field, FieldTree, FormField } from '@angular/forms/signals';
+import { FormField } from '@angular/forms/signals';
 import { MatTableModule } from '@angular/material/table';
-import { BaseFormField, DynamicFormConfig, DynamicRender } from '../../__CORE/base';
+import { BaseFormField, DynamicRender } from '../../__CORE/base';
 
 @Component({
   selector: 'text-field',
@@ -53,9 +53,8 @@ export class TableField<TModel extends any> extends BaseFormField<TModel[]> {
   displayedColumns = computed(() => [...this.children().map(c => c.id), 'actions']);
 
   childrenFields = computed(() => {
-    const field = this.formField()();
-    const fieldTree = field.fieldTree as FieldTree<TModel[]>;
-    return field.value().map((_, index) => fieldTree[index])
+    const fieldTree = this.formField();
+    return fieldTree().value().map((_, index) => fieldTree[index])
   });
 
   trackChildField = (_: number, childField: unknown) => childField;
