@@ -1,9 +1,9 @@
-import { Component, computed, effect, signal } from '@angular/core';
-import { form, validate, FormField } from '@angular/forms/signals';
+import { Component, effect, signal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
 import { MatTableModule } from '@angular/material/table';
 import { FormUiValue } from './__CORE/forms';
 import { AppForm } from './models';
-import { DynamicConfig, DynamicRender } from './__CORE/base';
+import { DynamicFormConfig, DynamicRender } from './__CORE/base';
 
 type NewApp = FormUiValue<AppForm>;
 const INITIAL_DATA: NewApp = {
@@ -61,7 +61,7 @@ export class App {
     // })
   });
 
-  config: DynamicConfig<string> = {
+  config: DynamicFormConfig<string> = {
     id: 'name',
     type: 'text',
     formField: this.form.name,
@@ -70,7 +70,7 @@ export class App {
     // }
   };
 
-  tableConfig: DynamicConfig<{ name: string; lastName: string; }[]> = {
+  tableConfig: DynamicFormConfig<{ name: string; lastName: string; }[]> = {
     id: 'table',
     type: 'table',
     formField: this.form.children,
@@ -89,24 +89,6 @@ export class App {
       }
     ]
   }
-
-  protected readonly childrenFields = computed(() => {
-    const a = this.form.children
-    return a().value().map((_, index) => a[index])
-  });
-
-  // protected readonly trackChildField = (_: number, childField: unknown) => childField;
-
-  // add() {
-  //   this.form.children().value.update(items => [
-  //     ...items,
-  //     { lastName: '', name: '' }
-  //   ]);
-  // }
-
-  // remove(item: Child) {
-  //   this.form.children().value.update(items => items.filter(i => i !== item));
-  // }
 
   constructor() {
     effect(() => {

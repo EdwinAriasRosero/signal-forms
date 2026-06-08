@@ -5,9 +5,12 @@ export type DynamicConfig<TModel> = {
     id: string;
     type: string;
     label?: string;
+    children?: DynamicFormConfig<TModel>[];
+};
+
+export type DynamicFormConfig<TModel> = DynamicConfig<TModel> & {
     formField?: Field<TModel>;
     schemaOrOptions?: SchemaOrSchemaFn<TModel>;
-    children?: DynamicConfig<TModel>[];
     read?: (schema: any) => any
 };
 
@@ -16,9 +19,16 @@ export type DynamicConfig<TModel> = {
     template: '',
 })
 export class BaseField<TModel> {
-    protected config = input.required<DynamicConfig<TModel>>();
-    protected formField = input.required<Field<TModel>>();
+    protected config = input.required<DynamicFormConfig<TModel>>();
     protected children = computed(() => this.config().children ?? []);
+}
+
+@Component({
+    selector: 'base-field',
+    template: '',
+})
+export class BaseFormField<TModel> extends BaseField<TModel> {
+    protected formField = input.required<Field<TModel>>();
 }
 
 @Injectable({ providedIn: 'root' })
@@ -31,7 +41,7 @@ export class DynamicRender<TModel> {
 
     viewContainerRef = inject(ViewContainerRef);
     fieldService = inject(FieldService);
-    config = input.required<DynamicConfig<TModel>>({ alias: 'render' });
+    config = input.required<DynamicFormConfig<TModel>>({ alias: 'render' });
     formField = input<undefined | Field<TModel>>(undefined);
 
     constructor() {

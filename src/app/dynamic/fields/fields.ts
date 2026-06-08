@@ -1,14 +1,14 @@
 import { Component, computed } from '@angular/core';
 import { Field, FieldTree, FormField } from '@angular/forms/signals';
 import { MatTableModule } from '@angular/material/table';
-import { BaseField, DynamicConfig, DynamicRender } from '../../__CORE/base';
+import { BaseFormField, DynamicFormConfig, DynamicRender } from '../../__CORE/base';
 
 @Component({
   selector: 'text-field',
   imports: [FormField],
   template: 'Field: <input type="text" [formField]="formField()!">',
 })
-export class TextField extends BaseField<string> { }
+export class TextField extends BaseFormField<string> { }
 
 
 @Component({
@@ -48,7 +48,7 @@ export class TextField extends BaseField<string> { }
   </div>
   `
 })
-export class TableField<TModel extends any> extends BaseField<TModel[]> {
+export class TableField<TModel extends any> extends BaseFormField<TModel[]> {
 
   displayedColumns = computed(() => [...this.children().map(c => c.id), 'actions']);
 
