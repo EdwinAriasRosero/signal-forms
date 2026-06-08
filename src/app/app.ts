@@ -1,21 +1,20 @@
 import { Component, effect, signal } from '@angular/core';
 import { form } from '@angular/forms/signals';
-import { MatTableModule } from '@angular/material/table';
 import { ARRAY_ADD, ARRAY_REMOVE, DynamicFormConfig, DynamicRender, SCHEMA_TREE } from './__CORE/base';
 import { INITIAL_DATA, NewApp, VALIDATIONS } from './__CORE/data';
 import { Child } from './models';
+import { JsonPipe } from '@angular/common';
 
 @Component({
   selector: 'app-root',
-  imports: [MatTableModule, DynamicRender],
+  imports: [DynamicRender, JsonPipe],
   templateUrl: './app.html'
 })
 export class App {
 
-  protected readonly displayedColumns = ['name', 'lastName', 'actions'];
-
-  public readonly data = signal(INITIAL_DATA);
-  public readonly form = form(this.data, VALIDATIONS);
+  displayedColumns = ['name', 'lastName', 'actions'];
+  data = signal(INITIAL_DATA);
+  form = form(this.data, VALIDATIONS);
 
   fields: DynamicFormConfig<NewApp> = {
     id: 'container',
@@ -26,6 +25,18 @@ export class App {
         label: 'Name',
         type: 'text',
         formField: this.form.name
+      },
+      {
+        id: 'city',
+        label: 'City',
+        type: 'text',
+        formField: this.form.address.city
+      },
+      {
+        id: 'country',
+        label: 'Country',
+        type: 'text',
+        formField: this.form.address.country
       },
       {
         id: 'table',

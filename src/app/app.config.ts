@@ -1,9 +1,8 @@
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-
 import { routes } from './app.routes';
 import { FieldService } from './__CORE/base';
-import { TextField, TableField, ButtonField, ContainerField } from './dynamic/fields/fields';
+import { TextField, TableField, ButtonField, ContainerField } from './__CORE/fields';
 
 export const appConfig: ApplicationConfig = {
   providers: [

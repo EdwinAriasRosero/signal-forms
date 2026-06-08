@@ -1,10 +1,11 @@
 import { Component, computed } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { MatTableModule } from '@angular/material/table';
-import { BaseFormField, DynamicRender } from '../../__CORE/base';
+import { BaseFormField, DynamicRender } from './base';
 
 @Component({
   selector: 'text-field',
+  styles: [':host { display: block; }'],
   imports: [FormField],
   template: '{{ config().label }}: <input type="text" [formField]="formField()!">',
 })

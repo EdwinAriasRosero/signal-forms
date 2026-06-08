@@ -6,8 +6,8 @@ export type NewApp = FormUiValue<AppForm>;
 
 export const INITIAL_DATA: NewApp = {
     address: {
-        city: '',
-        country: '',
+        city: 'Bogota',
+        country: 'Colombia',
     },
     id: '',
     name: 'def',
